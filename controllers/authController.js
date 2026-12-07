@@ -88,7 +88,7 @@ export const Signin = async (req, res) => {
     generateJWTToken(user[0].id, res);
 
     const loginUser =
-      await sql`SELECT id, fullname, phone, email, gender, role, isactive FROM users
+      await sql`SELECT id, fullname, phone, email, gender, isactive FROM users
         WHERE phone = ${phone}`;
     return res.status(200).json({
       ...loginUser[0],
