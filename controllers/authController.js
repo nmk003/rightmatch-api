@@ -29,7 +29,7 @@ export const Signup = async (req, res) => {
       const hashedPassword = bcrypt.hashSync(password, 10);
       const signinResponse =
         await sql`INSERT INTO users(phone, fullname, email, password_hash, gender)
-      VALUES(${phone}, ${fullname}, ${email}, ${hashedPassword}, ${gender}) RETURNING id, fullname, phone, email, gender, role, isactive`;
+      VALUES(${phone}, ${fullname}, ${email}, ${hashedPassword}, ${gender}) RETURNING id, fullname, phone, email, gender, isactive`;
 
       generateJWTToken(signinResponse[0].id, res);
 
