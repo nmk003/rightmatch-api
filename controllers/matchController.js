@@ -179,16 +179,41 @@ export const createMatch = async (req, res) => {
   }
 };
 
+const salaryRanges = {
+  "0-5": [0, 500000],
+  "5-10": [500000, 1000000],
+  "10-15": [1000000, 1500000],
+  "15-20": [1500000, 2000000],
+};
+
 export const getMatches = async (req, res) => {
   const { gender, id } = req.query;
   try {
-    const _gen = gender === "male" ? "female" : "male";
+    const _gen = gender?.toLowerCase() === "male" ? "female" : "male";
+    const conditions = Object.entries(req.query)
+      .filter(([key]) => key !== "gender" && key !== "id")
+      .reduce(
+        (where, [key, value]) => {
+          if (key === "salary") {
+            const range = salaryRanges[String(value).trim()];
+            if (range) {
+              const salaryAmount = sql`CASE WHEN m.salary::text ~ '^[0-9]+([.][0-9]+)?$' THEN m.salary::text::numeric END`;
+              return sql`${where} AND ${salaryAmount} >= ${range[0]} AND ${salaryAmount} < ${range[1]}`;
+            }
+          }
 
+          return sql`${where} AND LOWER(m.${sql(key)}::text) = LOWER(${String(value)})`;
+        },
+        sql`LOWER(m.gender::text) = LOWER(${_gen})`,
+      );
+
+    console.log(conditions);
     const serverResponse = await sql`
     SELECT m.*, f.isliked, p.photos FROM matches m
     LEFT JOIN favorites f ON f.profile_userid = m.userid AND f.userid = ${id}
     LEFT JOIN photos p ON p.userid = m.userid
-          WHERE gender = ${_gen}`;
+          WHERE ${conditions}`;
+    console.log(serverResponse);
     if (serverResponse.count > 0) {
       return res.status(200).json({
         success: true,

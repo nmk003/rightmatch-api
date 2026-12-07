@@ -5,8 +5,8 @@ import { authCookieOptions, generateJWTToken } from "../utils.js";
 
 export const Signup = async (req, res) => {
   try {
-    const { fullname, phone, password, email, gender, role } = req.body;
-    if (!fullname || !phone || !password || !email || !gender || !role) {
+    const { fullname, phone, password, email, gender } = req.body;
+    if (!fullname || !phone || !password || !email || !gender) {
       return res.status(400).json({
         message: "Please enter all required fields",
       });
@@ -28,8 +28,8 @@ export const Signup = async (req, res) => {
     if (!isUserExist) {
       const hashedPassword = bcrypt.hashSync(password, 10);
       const signinResponse =
-        await sql`INSERT INTO users(phone, fullname, email, password_hash, gender, role)
-      VALUES(${phone}, ${fullname}, ${email}, ${hashedPassword}, ${gender}, ${role}) RETURNING id, fullname, phone, email, gender, role, isactive`;
+        await sql`INSERT INTO users(phone, fullname, email, password_hash, gender)
+      VALUES(${phone}, ${fullname}, ${email}, ${hashedPassword}, ${gender}) RETURNING id, fullname, phone, email, gender, role, isactive`;
 
       generateJWTToken(signinResponse[0].id, res);
 
